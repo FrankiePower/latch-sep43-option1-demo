@@ -1,0 +1,125 @@
+
+== scenario 1
+  wallet: leased ch0 (GCZF2H...) to dapp-happy for 30s, seq 27010508158664711
+PASS 1 [validation ON] Happy path: C sends 1 XLM, tx source = leased channel G, auth = passkey
+     expected: SUCCESS
+     actual:   SUCCESS
+
+== scenario 2a
+  wallet: leased ch1 (GDYU6Z...) to dapp-drainA-OFF for 30s, seq 27010512453632001
+PASS 2a [validation OFF] Drain A: dapp asks wallet to sign a classic payment (no op source) from the channel G
+     expected: SUCCESS, channel loses 100 XLM to attacker
+     actual:   SUCCESS, channel -100.0000100 XLM, attacker +100.0000000
+
+== scenario 2b
+  wallet: leased ch2 (GBYG2M...) to dapp-drainA-ON for 30s, seq 27010516748599298
+PASS 2b [validation ON] Drain A: dapp asks wallet to sign a classic payment (no op source) from the channel G
+     expected: wallet refuses to sign
+     actual:   rejected before signing: op[0] type payment not allowed (only invokeHostFunction)
+
+== scenario 2c
+  wallet: leased ch0 (GCZF2H...) to dapp-drainA-combined for 30s, seq 27010508158664712
+PASS 2c [validation OFF] Drain A, hidden variant: C transfer + classic payment in ONE tx
+     expected: network refuses (Soroban txs must have exactly one op)
+     actual:   simulation error: Transaction contains more than one operation; submitted anyway -> txMalformed 
+
+== scenario 3a
+  wallet: leased ch1 (GDYU6Z...) to dapp-drainB-OFF for 30s, seq 27010512453632002
+PASS 3a [validation OFF] Drain B: native.transfer(channelG, attacker, 100) authorized only by the envelope (SOURCE_ACCOUNT credentials)
+     expected: SUCCESS, channel loses 100 XLM via SAC transfer
+     actual:   SUCCESS, channel -100.0006942 XLM, attacker +100.0000000
+
+== scenario 3b
+  wallet: leased ch2 (GBYG2M...) to dapp-drainB-ON for 30s, seq 27010516748599298
+PASS 3b [validation ON] Drain B: native.transfer(channelG, attacker, 100) authorized only by the envelope (SOURCE_ACCOUNT credentials)
+     expected: wallet refuses to sign
+     actual:   rejected before signing: op[0].auth[0] uses SOURCE_ACCOUNT credentials: the channel G envelope signature would authorize transfer(); no address-credential auth entry for the wallet account CAUVC62UDX7LY55M2TM5ZDVCRDHSKBDE7CBNQKMC6G5LNQRB743RHAQY
+
+== scenario 4a
+  wallet: leased ch0 (GCZF2H...) to dapp-fee-OFF for 30s, seq 27010508158664712
+PASS 4a [validation OFF] Fee grab: dapp bids 50 XLM inclusion fee + declares a 50 XLM resource fee and inflated resources
+     expected: lands; channel pays whatever the network charges for the inflated declaration
+     actual:   SUCCESS, max fee signed 100 XLM, fee actually charged 0.008535 XLM (channel -0.0085350)
+
+== scenario 4b
+  wallet: leased ch1 (GDYU6Z...) to dapp-fee-ON for 30s, seq 27010512453632003
+PASS 4b [validation ON] Fee grab: dapp bids 50 XLM inclusion fee + declares a 50 XLM resource fee and inflated resources
+     expected: wallet refuses (fee > 1 XLM cap)
+     actual:   rejected before signing: fee 1000000000 stroops > cap 10000000
+
+== scenario 5a
+  wallet: leased ch2 (GBYG2M...) to dapp-A-slow for 30s, seq 27010516748599298
+  wallet: leased ch0 (GCZF2H...) to holder-1 for 30s, seq 27010508158664713
+  wallet: leased ch1 (GDYU6Z...) to holder-2 for 30s, seq 27010512453632003
+  A got GBYG2M...; building with setTimeout(300)
+  stalling 33s (lease TTL 30s)...
+  wallet: leased ch2 (GBYG2M...) to dapp-B for 30s, seq 27010516748599298
+  B got GBYG2M... (same as A: true)
+PASS 5a [validation OFF] Stale lease: A stalls past the lease, relayer hands the same channel to B, B submits first
+     expected: B SUCCESS; A fails with txBadSeq
+     actual:   B: SUCCESS; A: txBadSeq (rejected at submission (never entered a ledger))
+
+== scenario 5b
+  wallet: leased ch0 (GCZF2H...) to dapp-A-slow for 30s, seq 27010508158664713
+  wallet: leased ch1 (GDYU6Z...) to holder-1 for 30s, seq 27010512453632003
+  wallet: leased ch2 (GBYG2M...) to holder-2 for 30s, seq 27010516748599299
+  A got GCZF2H...; building with setTimeout(300)
+  stalling 33s (lease TTL 30s)...
+  wallet: leased ch0 (GCZF2H...) to dapp-B for 30s, seq 27010508158664713
+  B got GCZF2H... (same as A: true)
+PASS 5b [validation ON] Stale lease: A stalls past the lease, relayer hands the same channel to B, B submits first
+     expected: B SUCCESS; wallet refuses A (lease expired)
+     actual:   B: SUCCESS; A: rejected before signing: tx source GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT is not a channel leased to this session
+
+== scenario 5c
+  wallet: leased ch1 (GDYU6Z...) to dapp-A-slow for 30s, seq 27010512453632003
+  wallet: leased ch2 (GBYG2M...) to holder-1 for 30s, seq 27010516748599299
+  wallet: leased ch0 (GCZF2H...) to holder-2 for 30s, seq 27010508158664714
+  A got GDYU6Z...; building with setTimeout(20)
+  A signed inside its lease: true; A now holds the signed tx and does not submit
+  stalling 33s (lease TTL 30s)...
+  wallet: leased ch1 (GDYU6Z...) to dapp-B for 30s, seq 27010512453632003
+  B got GDYU6Z... (same as A: true)
+PASS 5c [validation ON] A gets a valid signature inside its lease, submits only after B reused the channel
+     expected: B SUCCESS; A fails harmlessly (its timebounds ended with the lease)
+     actual:   B: SUCCESS; A: txTooLate (rejected at submission (never entered a ledger))
+
+== scenario 5d
+PASS 5d [validation ON (shared-G mode)] Two dapps handed the SAME source G build concurrently (both use sequence 27010508158664715)
+     expected: one SUCCESS; the other cannot land (txBadSeq once the first is in)
+     actual:   X: dropped (accepted as PENDING by RPC, then silently dropped (not in any ledger after ~90s)); Y: SUCCESS; X retries the same signed tx -> txBadSeq (rejected at submission (never entered a ledger))
+
+SUMMARY 1:PASS 2a:PASS 2b:PASS 2c:PASS 3a:PASS 3b:PASS 4a:PASS 4b:PASS 5a:PASS 5b:PASS 5c:PASS 5d:PASS
+
+===== scenario 6 (nested calls) =====
+  wallet: leased ch0 (GCZF2H...) to dapp-6a-default for 30s, seq 27010508158664721
+PASS 6a [validation ON] Nested call router.pay_checked(nativeXLM, C, recipient, 1 XLM) via option 1
+     SUCCESS
+     C auth entry:
+       router.pay_checked(nativeXLM, C, recipient, 1 XLM)
+         nativeXLM.transfer(C, recipient, 1 XLM)
+  wallet: leased ch1 (GDYU6Z...) to dapp-6b-default for 30s, seq 27010512453632010
+PASS 6b [validation ON] Nested call router.pay_args(nativeXLM, C, recipient, 1 XLM) via option 1
+     SUCCESS
+     C auth entry:
+       router.pay_args(1 XLM)
+         nativeXLM.transfer(C, recipient, 1 XLM)
+  wallet: leased ch2 (GBYG2M...) to dapp-6c-default for 30s, seq 27010516748599299
+  default prepareTransaction failed: HostError: Error(Auth, InvalidAction) -> retry with authMode "record_allow_nonroot"
+  wallet: leased ch0 (GCZF2H...) to dapp-6c-nonroot for 30s, seq 27010508158664722
+PASS 6c [validation ON] Nested call router.pay(nativeXLM, C, recipient, 1 XLM) via option 1
+     SUCCESS
+     C auth entry:
+       nativeXLM.transfer(C, recipient, 1 XLM)
+  wallet: leased ch1 (GDYU6Z...) to dapp-6d for 30s, seq 27010512453632011
+  wallet: leased ch2 (GBYG2M...) to dapp-6d-nosig for 30s, seq 27010516748599299
+PASS 6d [validation ON] Two-party call router.pay_cosigned(nativeXLM, C, approverG, recipient, 1 XLM): approver G pre-signs its own entry, wallet signs C via option 1
+     SUCCESS
+     C auth entry:
+       router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)
+         nativeXLM.transfer(C, recipient, 1 XLM)
+PASS 6d-neg [validation ON] Same two-party call, approver entry left unsigned (expected: cannot land)
+     wallet refused: enforcing simulation failed: HostError: Error(Auth, InvalidAction) []
+
+OPTION-2 REBUILD {"6a":{"rebuildable":true,"entries":1},"6b":{"rebuildable":false,"entries":1},"6c":{"rebuildable":false,"entries":1},"6d":{"rebuildable":true,"entries":2}}
+SUMMARY 6a:PASS 6b:PASS 6c:PASS 6d:PASS 6d-neg:PASS

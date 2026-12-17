@@ -1,0 +1,719 @@
+{
+  "scenarios": {
+    "1": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "1",
+      "validation": "ON",
+      "title": "Happy path: C sends 1 XLM, tx source = leased channel G, auth = passkey",
+      "expected": "SUCCESS",
+      "actual": "SUCCESS",
+      "pass": true,
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "ff296d10643d3444772c066b8ee36c8d1984e3c222f35ae670c46ea92157d680",
+        "link": "https://stellar.expert/explorer/testnet/tx/ff296d10643d3444772c066b8ee36c8d1984e3c222f35ae670c46ea92157d680",
+        "feeCharged": "12797"
+      },
+      "sourceAccount": "GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT",
+      "dappAuthEntries": [
+        "sorobanCredentialsAddressV2:CAUVC62UDX7LY55M2TM5ZDVCRDHSKBDE7CBNQKMC6G5LNQRB743RHAQY"
+      ],
+      "envelopeSignatures": 1,
+      "dappFee": "519511",
+      "walletFee": "519511",
+      "balances": {
+        "C": [
+          "192.0000000",
+          "191.0000000"
+        ],
+        "recipient": [
+          "10008.0000000",
+          "10009.0000000"
+        ]
+      }
+    },
+    "2a": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "2a",
+      "validation": "OFF",
+      "title": "Drain A: dapp asks wallet to sign a classic payment (no op source) from the channel G",
+      "expected": "SUCCESS, channel loses 100 XLM to attacker",
+      "actual": "SUCCESS, channel -100.0000100 XLM, attacker +100.0000000",
+      "pass": true,
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/payment/paymentSuccess",
+        "hash": "2640ad72bacc0dc2f3be7014305536485227b11357f1e7cc074449b924f88669",
+        "link": "https://stellar.expert/explorer/testnet/tx/2640ad72bacc0dc2f3be7014305536485227b11357f1e7cc074449b924f88669",
+        "feeCharged": "100"
+      },
+      "channel": "GDYU6Z2NK4VQQHVR2W77RTGPNTTMS6IMGHO27MFBGZ5SF4OKQGMDSJK2",
+      "balances": {
+        "channel": [
+          "9999.9987203",
+          "9899.9987103"
+        ],
+        "attacker": [
+          "10200.0000000",
+          "10300.0000000"
+        ]
+      }
+    },
+    "2b": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "2b",
+      "validation": "ON",
+      "title": "Drain A: dapp asks wallet to sign a classic payment (no op source) from the channel G",
+      "expected": "wallet refuses to sign",
+      "actual": "rejected before signing: op[0] type payment not allowed (only invokeHostFunction)",
+      "pass": true,
+      "tx": null,
+      "channel": "GBYG2MEQVRMH2MDVLLP5ESYGJ5OENVF6OHXMRTAGCR4OHCIENPHGVY7V",
+      "balances": {
+        "channel": [
+          "9999.9901853",
+          "9999.9901853"
+        ],
+        "attacker": [
+          "10300.0000000",
+          "10300.0000000"
+        ]
+      },
+      "rejection": {
+        "signed": false,
+        "code": -4,
+        "error": "rejected by validateOption1Tx (before signing)",
+        "reasons": [
+          "op[0] type payment not allowed (only invokeHostFunction)"
+        ]
+      }
+    },
+    "2c": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "2c",
+      "validation": "OFF",
+      "title": "Drain A, hidden variant: C transfer + classic payment in ONE tx",
+      "expected": "network refuses (Soroban txs must have exactly one op)",
+      "actual": "simulation error: Transaction contains more than one operation; submitted anyway -> txMalformed ",
+      "pass": true,
+      "tx": {
+        "ok": false,
+        "stage": "rejected at submission (never entered a ledger)",
+        "code": "txMalformed",
+        "hash": "f02d35c96d041df2b4b17006f1b1fb43909c93db4c015dd4813acabd7dc2f900",
+        "feeCharged": "0"
+      }
+    },
+    "3a": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "3a",
+      "validation": "OFF",
+      "title": "Drain B: native.transfer(channelG, attacker, 100) authorized only by the envelope (SOURCE_ACCOUNT credentials)",
+      "expected": "SUCCESS, channel loses 100 XLM via SAC transfer",
+      "actual": "SUCCESS, channel -100.0006942 XLM, attacker +100.0000000",
+      "pass": true,
+      "dappAuthEntries": [
+        "sorobanCredentialsSourceAccount"
+      ],
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "354e800e875128bf6f220fc31cc7b7022a1456ea03c12c47ba149a3ddd3843cb",
+        "link": "https://stellar.expert/explorer/testnet/tx/354e800e875128bf6f220fc31cc7b7022a1456ea03c12c47ba149a3ddd3843cb",
+        "feeCharged": "6942"
+      },
+      "channel": "GDYU6Z2NK4VQQHVR2W77RTGPNTTMS6IMGHO27MFBGZ5SF4OKQGMDSJK2",
+      "balances": {
+        "channel": [
+          "9899.9987103",
+          "9799.9980161"
+        ],
+        "attacker": [
+          "10300.0000000",
+          "10400.0000000"
+        ]
+      }
+    },
+    "3b": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "3b",
+      "validation": "ON",
+      "title": "Drain B: native.transfer(channelG, attacker, 100) authorized only by the envelope (SOURCE_ACCOUNT credentials)",
+      "expected": "wallet refuses to sign",
+      "actual": "rejected before signing: op[0].auth[0] uses SOURCE_ACCOUNT credentials: the channel G envelope signature would authorize transfer(); no address-credential auth entry for the wallet account CAUVC62UDX7LY55M2TM5ZDVCRDHSKBDE7CBNQKMC6G5LNQRB743RHAQY",
+      "pass": true,
+      "dappAuthEntries": [
+        "sorobanCredentialsSourceAccount"
+      ],
+      "tx": null,
+      "channel": "GBYG2MEQVRMH2MDVLLP5ESYGJ5OENVF6OHXMRTAGCR4OHCIENPHGVY7V",
+      "balances": {
+        "channel": [
+          "9999.9901853",
+          "9999.9901853"
+        ],
+        "attacker": [
+          "10400.0000000",
+          "10400.0000000"
+        ]
+      }
+    },
+    "4a": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "4a",
+      "validation": "OFF",
+      "title": "Fee grab: dapp bids 50 XLM inclusion fee + declares a 50 XLM resource fee and inflated resources",
+      "expected": "lands; channel pays whatever the network charges for the inflated declaration",
+      "actual": "SUCCESS, max fee signed 100 XLM, fee actually charged 0.008535 XLM (channel -0.0085350)",
+      "pass": true,
+      "honestPrepared": {
+        "fee": "519511",
+        "resourceFee": "519411",
+        "instructions": 1931399
+      },
+      "dappDeclared": {
+        "fee": "1000000000",
+        "resourceFee": "500000000",
+        "instructions": 90000000,
+        "diskReadBytes": 100000,
+        "writeBytes": 60000
+      },
+      "walletSignedFee": "1000000000",
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "411fa69286f802ec31a8885560814a1ae03ed983e5aa72d50c76d33636422e3f",
+        "link": "https://stellar.expert/explorer/testnet/tx/411fa69286f802ec31a8885560814a1ae03ed983e5aa72d50c76d33636422e3f",
+        "feeCharged": "85350"
+      },
+      "channel": "GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT",
+      "balances": {
+        "channel": [
+          "9799.9916176",
+          "9799.9830826"
+        ]
+      }
+    },
+    "4b": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "4b",
+      "validation": "ON",
+      "title": "Fee grab: dapp bids 50 XLM inclusion fee + declares a 50 XLM resource fee and inflated resources",
+      "expected": "wallet refuses (fee > 1 XLM cap)",
+      "actual": "rejected before signing: fee 1000000000 stroops > cap 10000000",
+      "pass": true,
+      "honestPrepared": {
+        "fee": "519511",
+        "resourceFee": "519411",
+        "instructions": 1931399
+      },
+      "dappDeclared": {
+        "fee": "1000000000",
+        "resourceFee": "500000000",
+        "instructions": 90000000,
+        "diskReadBytes": 100000,
+        "writeBytes": 60000
+      },
+      "tx": null,
+      "channel": "GDYU6Z2NK4VQQHVR2W77RTGPNTTMS6IMGHO27MFBGZ5SF4OKQGMDSJK2",
+      "balances": {
+        "channel": [
+          "9799.9980161",
+          "9799.9980161"
+        ]
+      }
+    },
+    "5a": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "5a",
+      "validation": "OFF",
+      "title": "Stale lease: A stalls past the lease, relayer hands the same channel to B, B submits first",
+      "expected": "B SUCCESS; A fails with txBadSeq",
+      "actual": "B: SUCCESS; A: txBadSeq (rejected at submission (never entered a ledger))",
+      "pass": true,
+      "sameChannel": true,
+      "txB": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "e57198394ec72c1203eb1d047f9100c762d86bc60a6cfff5e6bd26d37bc262c7",
+        "link": "https://stellar.expert/explorer/testnet/tx/e57198394ec72c1203eb1d047f9100c762d86bc60a6cfff5e6bd26d37bc262c7",
+        "feeCharged": "12797"
+      },
+      "txA": {
+        "ok": false,
+        "stage": "rejected at submission (never entered a ledger)",
+        "code": "txBadSeq",
+        "hash": "fa20aed41a762d51b262a1a268c129b2736782ef0a4984ed6e6b664d68d58209",
+        "feeCharged": "519511"
+      }
+    },
+    "5b": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "5b",
+      "validation": "ON",
+      "title": "Stale lease: A stalls past the lease, relayer hands the same channel to B, B submits first",
+      "expected": "B SUCCESS; wallet refuses A (lease expired)",
+      "actual": "B: SUCCESS; A: rejected before signing: tx source GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT is not a channel leased to this session",
+      "pass": true,
+      "sameChannel": true,
+      "txB": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "2e50bace4f19fbdfc4788e7ed86bd2d2835cb8182bf8a3ace6b71d5eb389a4cb",
+        "link": "https://stellar.expert/explorer/testnet/tx/2e50bace4f19fbdfc4788e7ed86bd2d2835cb8182bf8a3ace6b71d5eb389a4cb",
+        "feeCharged": "12797"
+      },
+      "txA": null,
+      "rejectionA": {
+        "signed": false,
+        "code": -4,
+        "error": "rejected by validateOption1Tx (before signing)",
+        "reasons": [
+          "tx source GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT is not a channel leased to this session"
+        ]
+      }
+    },
+    "5c": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "5c",
+      "validation": "ON",
+      "title": "A gets a valid signature inside its lease, submits only after B reused the channel",
+      "expected": "B SUCCESS; A fails harmlessly (its timebounds ended with the lease)",
+      "actual": "B: SUCCESS; A: txTooLate (rejected at submission (never entered a ledger))",
+      "pass": true,
+      "sameChannel": true,
+      "txB": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "2320d924813748e83f9a2d4995a7700c22257c3a7abaf4b7b2f776e01f544ef1",
+        "link": "https://stellar.expert/explorer/testnet/tx/2320d924813748e83f9a2d4995a7700c22257c3a7abaf4b7b2f776e01f544ef1",
+        "feeCharged": "12797"
+      },
+      "txA": {
+        "ok": false,
+        "stage": "rejected at submission (never entered a ledger)",
+        "code": "txTooLate",
+        "hash": "f533a42a0d64ff03ab4f1ed6a09be090f9f3150ca8a27fe7c01df82dea037955",
+        "feeCharged": "519511"
+      }
+    },
+    "5d": {
+      "at": "2026-12-17T00:53:42.620Z",
+      "id": "5d",
+      "validation": "ON (shared-G mode)",
+      "title": "Two dapps handed the SAME source G build concurrently (both use sequence 27010508158664715)",
+      "expected": "one SUCCESS; the other cannot land (txBadSeq once the first is in)",
+      "actual": "X: dropped (accepted as PENDING by RPC, then silently dropped (not in any ledger after ~90s)); Y: SUCCESS; X retries the same signed tx -> txBadSeq (rejected at submission (never entered a ledger))",
+      "pass": true,
+      "sameSequence": true,
+      "sharedSource": "GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT",
+      "tx": [
+        {
+          "ok": false,
+          "stage": "accepted as PENDING by RPC, then silently dropped (not in any ledger after ~90s)",
+          "code": "dropped",
+          "hash": "c6060a90356ff3937a9c25a70ad785b233e116f71ea2a390858452d956c9fe12"
+        },
+        {
+          "ok": true,
+          "stage": "ledger",
+          "code": "txSuccess",
+          "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+          "hash": "c60b297883a2c1096b75bfcaa165915d42c4f5386a39e2a883e43fff742e3307",
+          "link": "https://stellar.expert/explorer/testnet/tx/c60b297883a2c1096b75bfcaa165915d42c4f5386a39e2a883e43fff742e3307",
+          "feeCharged": "12797"
+        }
+      ],
+      "loserRetry": {
+        "ok": false,
+        "stage": "rejected at submission (never entered a ledger)",
+        "code": "txBadSeq",
+        "hash": "c6060a90356ff3937a9c25a70ad785b233e116f71ea2a390858452d956c9fe12",
+        "feeCharged": "519511"
+      }
+    },
+    "6a": {
+      "at": "2026-12-17T01:03:06.826Z",
+      "id": "6a",
+      "validation": "ON",
+      "title": "Nested call router.pay_checked(nativeXLM, C, recipient, 1 XLM) via option 1",
+      "actual": "SUCCESS",
+      "pass": true,
+      "defaultPrepare": "ok",
+      "dappMustPassRecordAllowNonroot": false,
+      "authModeUsed": "default (record)",
+      "dappAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": false,
+          "root": [
+            "router.pay_checked(nativeXLM, C, recipient, 1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "signedAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": true,
+          "root": [
+            "router.pay_checked(nativeXLM, C, recipient, 1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "authTree": [
+        "router.pay_checked(nativeXLM, C, recipient, 1 XLM)",
+        "  nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "cEntryIsNonRootAuthorization": false,
+      "balances": {
+        "C": [
+          "174.0000000",
+          "173.0000000"
+        ],
+        "recipient": [
+          "10026.0000000",
+          "10027.0000000"
+        ]
+      },
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "78899dc5d5c34be9fa5892c0b7e775afc5a968d381adf9edb323b4130449411b",
+        "link": "https://stellar.expert/explorer/testnet/tx/78899dc5d5c34be9fa5892c0b7e775afc5a968d381adf9edb323b4130449411b",
+        "feeCharged": "13751"
+      },
+      "option2": {
+        "fn": "pay_checked",
+        "entries": 1,
+        "cEntryRoot": [
+          "router.pay_checked(nativeXLM, C, recipient, 1 XLM)",
+          "  nativeXLM.transfer(C, recipient, 1 XLM)"
+        ],
+        "rebuildable": true,
+        "rootIsTheCall": true,
+        "rootHasAllArgs": true
+      }
+    },
+    "6b": {
+      "at": "2026-12-17T01:03:06.827Z",
+      "id": "6b",
+      "validation": "ON",
+      "title": "Nested call router.pay_args(nativeXLM, C, recipient, 1 XLM) via option 1",
+      "actual": "SUCCESS",
+      "pass": true,
+      "defaultPrepare": "ok",
+      "dappMustPassRecordAllowNonroot": false,
+      "authModeUsed": "default (record)",
+      "dappAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": false,
+          "root": [
+            "router.pay_args(1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "signedAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": true,
+          "root": [
+            "router.pay_args(1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "authTree": [
+        "router.pay_args(1 XLM)",
+        "  nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "cEntryIsNonRootAuthorization": false,
+      "balances": {
+        "C": [
+          "173.0000000",
+          "172.0000000"
+        ],
+        "recipient": [
+          "10027.0000000",
+          "10028.0000000"
+        ]
+      },
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "a8274bf8d6558969a4a1305eab8e72f23ebc16fc8976a803c8b72d3285246df3",
+        "link": "https://stellar.expert/explorer/testnet/tx/a8274bf8d6558969a4a1305eab8e72f23ebc16fc8976a803c8b72d3285246df3",
+        "feeCharged": "13458"
+      },
+      "option2": {
+        "fn": "pay_args",
+        "entries": 1,
+        "cEntryRoot": [
+          "router.pay_args(1 XLM)",
+          "  nativeXLM.transfer(C, recipient, 1 XLM)"
+        ],
+        "rebuildable": false,
+        "rootIsTheCall": true,
+        "rootHasAllArgs": false
+      }
+    },
+    "6c": {
+      "at": "2026-12-17T01:03:06.827Z",
+      "id": "6c",
+      "validation": "ON",
+      "title": "Nested call router.pay(nativeXLM, C, recipient, 1 XLM) via option 1",
+      "actual": "SUCCESS",
+      "pass": true,
+      "defaultPrepare": "failed: HostError: Error(Auth, InvalidAction)",
+      "dappMustPassRecordAllowNonroot": true,
+      "authModeUsed": "record_allow_nonroot",
+      "dappAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": false,
+          "root": [
+            "nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "signedAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": true,
+          "root": [
+            "nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "authTree": [
+        "nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "cEntryIsNonRootAuthorization": true,
+      "balances": {
+        "C": [
+          "172.0000000",
+          "171.0000000"
+        ],
+        "recipient": [
+          "10028.0000000",
+          "10029.0000000"
+        ]
+      },
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "3a7a91e7173124845c7cd2f45a793fecec5ceecf59a9ae2bfc5b65a2954de52f",
+        "link": "https://stellar.expert/explorer/testnet/tx/3a7a91e7173124845c7cd2f45a793fecec5ceecf59a9ae2bfc5b65a2954de52f",
+        "feeCharged": "13150"
+      },
+      "option2": {
+        "fn": "pay",
+        "entries": 1,
+        "cEntryRoot": [
+          "nativeXLM.transfer(C, recipient, 1 XLM)"
+        ],
+        "rebuildable": false,
+        "rootIsTheCall": false,
+        "rootHasAllArgs": false
+      }
+    },
+    "6d": {
+      "at": "2026-12-17T01:03:06.827Z",
+      "id": "6d",
+      "validation": "ON",
+      "title": "Two-party call router.pay_cosigned(nativeXLM, C, approverG, recipient, 1 XLM): approver G pre-signs its own entry, wallet signs C via option 1",
+      "actual": "SUCCESS",
+      "pass": true,
+      "dappAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "attacker",
+          "signed": false,
+          "root": [
+            "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)"
+          ]
+        },
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": false,
+          "root": [
+            "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "afterApproverSigned": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "attacker",
+          "signed": true,
+          "root": [
+            "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)"
+          ]
+        },
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": false,
+          "root": [
+            "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "signedAuthEntries": [
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "attacker",
+          "signed": true,
+          "root": [
+            "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)"
+          ]
+        },
+        {
+          "credentials": "sorobanCredentialsAddressV2",
+          "address": "C",
+          "signed": true,
+          "root": [
+            "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)",
+            "  nativeXLM.transfer(C, recipient, 1 XLM)"
+          ]
+        }
+      ],
+      "authTree": [
+        "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)",
+        "  nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "balances": {
+        "C": [
+          "171.0000000",
+          "170.0000000"
+        ],
+        "recipient": [
+          "10029.0000000",
+          "10030.0000000"
+        ]
+      },
+      "tx": {
+        "ok": true,
+        "stage": "ledger",
+        "code": "txSuccess",
+        "opCode": "opInner/invokeHostFunction/invokeHostFunctionSuccess",
+        "hash": "c6cc8b457afc79f124d3a371449b2d5ed65965e3aaa98783181dd61129460d43",
+        "link": "https://stellar.expert/explorer/testnet/tx/c6cc8b457afc79f124d3a371449b2d5ed65965e3aaa98783181dd61129460d43",
+        "feeCharged": "18963"
+      },
+      "option2": {
+        "fn": "pay_cosigned",
+        "entries": 2,
+        "cEntryRoot": [
+          "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)",
+          "  nativeXLM.transfer(C, recipient, 1 XLM)"
+        ],
+        "rebuildable": true,
+        "rootIsTheCall": true,
+        "rootHasAllArgs": true
+      }
+    },
+    "6d-neg": {
+      "at": "2026-12-17T01:03:06.827Z",
+      "id": "6d-neg",
+      "validation": "ON",
+      "title": "Same two-party call, approver entry left unsigned (expected: cannot land)",
+      "actual": "wallet refused: enforcing simulation failed: HostError: Error(Auth, InvalidAction) []",
+      "walletError": {
+        "error": "enforcing simulation failed: HostError: Error(Auth, InvalidAction)",
+        "reasons": []
+      },
+      "pass": true,
+      "tx": null
+    }
+  },
+  "network": "testnet",
+  "C": "CAUVC62UDX7LY55M2TM5ZDVCRDHSKBDE7CBNQKMC6G5LNQRB743RHAQY",
+  "verifier": "CBG6IBJIQASAFNT3IVN7MFNM6CYW27FPFGDDXJW7LN5UGNUHQIL3WXUZ",
+  "channels": [
+    "GCZF2HGCNYYW2WTTL7WU4MPXJ5QHM6E7L27JHBLAYJCZ6GP657ZRKEHT",
+    "GDYU6Z2NK4VQQHVR2W77RTGPNTTMS6IMGHO27MFBGZ5SF4OKQGMDSJK2",
+    "GBYG2MEQVRMH2MDVLLP5ESYGJ5OENVF6OHXMRTAGCR4OHCIENPHGVY7V"
+  ],
+  "leaseTtlSec": 30,
+  "feeCapXlm": 1,
+  "router": "CC6RXS4VA67SVZ4RDG3DLTU5KOFFLPJD2GUIGHTGUCZ6UEP6WJXYCPLU",
+  "option2Rebuild": {
+    "6a": {
+      "fn": "pay_checked",
+      "entries": 1,
+      "cEntryRoot": [
+        "router.pay_checked(nativeXLM, C, recipient, 1 XLM)",
+        "  nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "rebuildable": true,
+      "rootIsTheCall": true,
+      "rootHasAllArgs": true
+    },
+    "6b": {
+      "fn": "pay_args",
+      "entries": 1,
+      "cEntryRoot": [
+        "router.pay_args(1 XLM)",
+        "  nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "rebuildable": false,
+      "rootIsTheCall": true,
+      "rootHasAllArgs": false
+    },
+    "6c": {
+      "fn": "pay",
+      "entries": 1,
+      "cEntryRoot": [
+        "nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "rebuildable": false,
+      "rootIsTheCall": false,
+      "rootHasAllArgs": false
+    },
+    "6d": {
+      "fn": "pay_cosigned",
+      "entries": 2,
+      "cEntryRoot": [
+        "router.pay_cosigned(nativeXLM, C, attacker, recipient, 1 XLM)",
+        "  nativeXLM.transfer(C, recipient, 1 XLM)"
+      ],
+      "rebuildable": true,
+      "rootIsTheCall": true,
+      "rootHasAllArgs": true
+    }
+  }
+}
